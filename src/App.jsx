@@ -113,11 +113,18 @@ const Dashboard = () => {
 // ---------------------------------------------------------
 const EmergencyCamera = () => {
   const [photoInfo, setPhotoInfo] = useState('');
+  // 新增一个状态，用来保存生成的可视化图片链接
+  const [photoUrl, setPhotoUrl] = useState(null);
 
   const handleCapture = (event) => {
     const file = event.target.files[0];
     if (file) {
+      // 提取并保存文字信息
       setPhotoInfo(`Photo captured: ${file.name} (${(file.size / 1024).toFixed(2)} KB)`);
+      
+      // 核心步骤：将拍摄到的实体文件，转换成浏览器可以直接渲染的临时 URL
+      const objectUrl = URL.createObjectURL(file);
+      setPhotoUrl(objectUrl);
     }
   };
 
@@ -140,6 +147,17 @@ const EmergencyCamera = () => {
       {photoInfo && (
         <div className="data-box">
           <p>{photoInfo}</p>
+        </div>
+      )}
+
+      {/* 新增的图片渲染区域：如果成功生成了图片 URL，就显示照片 */}
+      {photoUrl && (
+        <div style={{ marginTop: '15px', textAlign: 'center' }}>
+          <img 
+            src={photoUrl} 
+            alt="Emergency view" 
+            style={{ maxWidth: '100%', borderRadius: '8px', border: '1px solid #bdc3c7', display: 'block', margin: '0 auto' }} 
+          />
         </div>
       )}
     </div>
